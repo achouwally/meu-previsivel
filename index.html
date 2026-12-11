@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#172554">
+<meta name="description" content="Controle pessoal de receitas, despesas, parcelas e metas.">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<title>Meu Previsível</title>
+<style>
+:root{--navy:#172554;--blue:#2563eb;--ink:#172033;--muted:#667085;--line:#e5eaf1;--bg:#f4f7fb;--green:#16845b;--red:#c24141;--card:#fff}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px system-ui,-apple-system,Segoe UI,sans-serif}header{background:var(--navy);color:#fff;padding:22px 18px 18px}header .wrap,main{max-width:900px;margin:auto}h1{font-size:24px;margin:0 0 4px}header p{margin:0;color:#dbeafe;font-size:13px}.tabs{display:flex;gap:7px;overflow:auto;padding:12px 14px;background:#fff;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:2}.tabs button{border:0;background:#eef2f8;color:#334155;padding:10px 14px;border-radius:999px;white-space:nowrap;font-weight:650}.tabs button.active{background:var(--navy);color:#fff}main{padding:16px 14px 50px}.panel{display:none}.panel.active{display:block}.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin-bottom:13px;box-shadow:0 2px 8px #17255408}.card h2{font-size:17px;margin:0 0 12px}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.field{display:flex;flex-direction:column;gap:5px;margin-bottom:10px}.field.full{grid-column:1/-1}label{font-size:12px;color:#475467;font-weight:650}input,select{width:100%;padding:11px 12px;border:1px solid #cfd8e3;border-radius:10px;background:#fff;color:var(--ink);font:inherit;min-width:0}button{cursor:pointer}.primary,.secondary,.danger{border:0;border-radius:10px;padding:11px 14px;font-weight:700}.primary{background:var(--blue);color:#fff}.secondary{background:#eaf0f8;color:#1e3a5f}.danger{background:#fff0f0;color:#a12b2b}.actions{display:flex;gap:8px;flex-wrap:wrap}.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}.stat{background:#f8fafc;border:1px solid var(--line);padding:12px;border-radius:12px}.stat small{display:block;color:var(--muted);font-size:11px}.stat strong{font-size:17px;display:block;margin-top:5px;overflow-wrap:anywhere}.positive{color:var(--green)}.negative{color:var(--red)}.muted{color:var(--muted)}.item{border-top:1px solid var(--line);padding:12px 0}.item:first-child{border-top:0}.itemtop{display:flex;justify-content:space-between;gap:12px}.itemtop strong{font-size:14px}.itemtop small{display:block;color:var(--muted);margin-top:3px}.bar{height:9px;background:#e9eef5;border-radius:99px;overflow:hidden;margin:8px 0}.bar span{display:block;height:100%;background:var(--blue);border-radius:99px}.bar.green span{background:var(--green)}.monthnav{display:flex;align-items:center;justify-content:space-between;gap:10px}.monthnav strong{font-size:18px}.empty{color:var(--muted);font-size:13px;padding:8px 0}.pill{font-size:11px;border-radius:99px;background:#eef2ff;color:#3346a5;padding:4px 8px;white-space:nowrap}.sectionnote{font-size:12px;color:var(--muted);line-height:1.5}.goalrow{display:flex;gap:10px;align-items:center;justify-content:space-between}.goalrow .grow{flex:1;min-width:0}.goalrow strong{font-size:14px}.right{text-align:right}.hidden{display:none!important}footer{text-align:center;color:var(--muted);font-size:11px;padding:12px}
+@media(max-width:560px){.grid{grid-template-columns:1fr}.stats{grid-template-columns:1fr 1fr}.stats .stat:last-child{grid-column:1/-1}.card{padding:14px}header{padding-top:18px}}
+</style>
+</head>
+<body>
+<header><div class="wrap"><h1>Meu Previsível</h1><p>Seu dinheiro organizado, mês a mês.</p></div></header>
+<nav class="tabs" aria-label="Seções">
+<button class="active" data-tab="visao">Visão geral</button><button data-tab="cadastros">Lançamentos</button><button data-tab="metas">Metas</button><button data-tab="dados">Dados e backup</button>
+</nav>
+<main>
+<section id="visao" class="panel active">
+<div class="card">
+<div class="monthnav"><button class="secondary" id="prevMonth">‹</button><strong id="monthTitle"></strong><button class="secondary" id="nextMonth">›</button></div>
+<div class="stats" style="margin-top:14px"><div class="stat"><small>Receitas previstas</small><strong id="incomeTotal">R$ 0,00</strong></div><div class="stat"><small>Despesas previstas</small><strong id="expenseTotal">R$ 0,00</strong></div><div class="stat"><small>Saldo previsto</small><strong id="balanceTotal">R$ 0,00</strong></div></div>
+</div>
+<div class="card"><h2>Composição do mês</h2><div id="monthDetails" class="empty">Cadastre receitas e despesas para visualizar sua previsão.</div></div>
+<div class="card"><h2>Próximos 12 meses</h2><div id="forecast"></div></div>
+</section>
+<section id="cadastros" class="panel">
+<div class="card"><h2>Receita mensal</h2><form id="salaryForm"><div class="grid"><div class="field"><label>Descrição</label><input name="name" placeholder="Salário / rendimento" required></div><div class="field"><label>Valor mensal (R$)</label><input name="amount" type="number" min="0" step="0.01" required></div><div class="field"><label>Mês inicial</label><input name="start" type="month" required></div><div class="field"><label>Mês final (opcional)</label><input name="end" type="month"></div></div><button class="primary">Adicionar receita</button></form><div id="salaryList"></div></div>
+<div class="card"><h2>Despesas fixas</h2><form id="fixedForm"><div class="grid"><div class="field"><label>Descrição</label><input name="name" placeholder="Aluguel, internet..." required></div><div class="field"><label>Valor mensal (R$)</label><input name="amount" type="number" min="0" step="0.01" required></div><div class="field"><label>Categoria</label><select name="category"><option>Moradia</option><option>Contas</option><option>Alimentação</option><option>Transporte</option><option>Assinaturas</option><option>Outros</option></select></div><div class="field"><label>Mês inicial</label><input name="start" type="month" required></div><div class="field"><label>Mês final (opcional)</label><input name="end" type="month"></div></div><button class="primary">Adicionar despesa</button></form><div id="fixedList"></div></div>
+<div class="card"><h2>Compras parceladas / compromissos futuros</h2><form id="installForm"><div class="grid"><div class="field"><label>Descrição</label><input name="name" placeholder="Compra parcelada" required></div><div class="field"><label>Valor total (R$)</label><input name="total" type="number" min="0.01" step="0.01" required></div><div class="field"><label>Número de parcelas</label><input name="count" type="number" min="1" step="1" required></div><div class="field"><label>Primeiro mês</label><input name="start" type="month" required></div></div><button class="primary">Adicionar parcelamento</button></form><div id="installList"></div></div>
+<div class="card"><h2>Renda extra pontual</h2><form id="extraForm"><div class="grid"><div class="field"><label>Descrição</label><input name="name" placeholder="Freelance, bônus..." required></div><div class="field"><label>Valor (R$)</label><input name="amount" type="number" min="0" step="0.01" required></div><div class="field"><label>Mês de recebimento</label><input name="month" type="month" required></div></div><button class="primary">Adicionar renda extra</button></form><div id="extraList"></div></div>
+</section>
+<section id="metas" class="panel">
+<div class="card"><h2>Criar meta financeira</h2><form id="goalForm"><div class="grid"><div class="field"><label>Nome da meta</label><input name="name" placeholder="Mudança para São Paulo" required></div><div class="field"><label>Quanto pretende guardar por mês (R$)</label><input name="monthly" type="number" min="0" step="0.01" value="0"></div><div class="field"><label>Quanto já guardou (R$)</label><input name="saved" type="number" min="0" step="0.01" value="0"></div></div><button class="primary">Criar meta</button></form><p class="sectionnote">Adicione itens à meta em ordem de prioridade. O valor já guardado preenche o primeiro item; quando ele estiver completo, o excedente passa automaticamente para o próximo.</p></div>
+<div id="goalList"></div>
+</section>
+<section id="dados" class="panel">
+<div class="card"><h2>Backup dos seus dados</h2><p class="sectionnote">Seus lançamentos ficam salvos neste navegador e neste aparelho. Exporte um backup regularmente para não perder seus dados ao trocar de celular ou limpar os dados do navegador.</p><div class="actions"><button class="primary" id="exportBtn">Exportar backup</button><button class="secondary" id="importBtn">Importar backup</button><input class="hidden" id="importFile" type="file" accept="application/json"></div></div>
+<div class="card"><h2>Privacidade</h2><p class="sectionnote">O aplicativo não envia seus dados financeiros para o GitHub nem para um servidor. O repositório contém apenas os arquivos do aplicativo. Os dados ficam armazenados localmente no navegador.</p><button class="danger" id="clearBtn">Apagar todos os dados deste aparelho</button></div>
+</section>
+<footer>Meu Previsível · Seus dados permanecem no seu dispositivo.</footer>
+</main>
+<script>
+const KEY='meuPrevisivel.v2';
+const now=new Date(); let selected=new Date(now.getFullYear(),now.getMonth(),1);
+let data=load();
+function blank(){return {salaries:[],fixed:[],installs:[],extras:[],goals:[]}}
+function load(){try{return {...blank(),...JSON.parse(localStorage.getItem(KEY)||'{}')}}catch(e){return blank()}}
+function save(){localStorage.setItem(KEY,JSON.stringify(data));render()}
+const brl=n=>(Number(n)||0).toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
+const month=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}`;
+const parseMonth=s=>{let [y,m]=s.split('-').map(Number);return new Date(y,m-1,1)};
+const addMonth=(s,n)=>{let d=parseMonth(s);d.setMonth(d.getMonth()+n);return month(d)};
+const fmtMonth=s=>parseMonth(s).toLocaleDateString('pt-BR',{month:'long',year:'numeric'});
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function active(item,m){return item.start<=m&&(!item.end||item.end>=m)}
+function totals(m){
+ let inc=data.salaries.filter(x=>active(x,m)).reduce((a,x)=>a+ +x.amount,0)+data.extras.filter(x=>x.month===m).reduce((a,x)=>a+ +x.amount,0);
+ let fixed=data.fixed.filter(x=>active(x,m)).reduce((a,x)=>a+ +x.amount,0);
+ let installments=data.installs.reduce((a,x)=>{let idx=(parseMonth(m)-parseMonth(x.start))/(1000*60*60*24*30.436875);let i=Math.round(idx);return a+(i>=0&&i<+x.count?(i===+x.count-1?+x.total-(+x.value)*(+x.count-1):+x.value):0)},0);
+ return {inc,fixed,installments,expense:fixed+installments,balance:inc-fixed-installments};
+}
+function itemList(arr,type){let el=document.getElementById(type+'List');if(!el)return;el.innerHTML=arr.length?arr.map((x,i)=>`<div class="item"><div class="itemtop"><div><strong>${esc(x.name)}</strong><small>${type==='salary'?'Receita':type==='fixed'?esc(x.category):type==='install'?'Parcelamento': 'Extra'} · ${type==='install'?`${x.count}x de ${brl(x.value)}`:brl(x.amount)}${x.start?' · desde '+fmtMonth(x.start):''}${x.month?' · '+fmtMonth(x.month):''}</small></div><button class="danger" data-delete="${type}" data-index="${i}">Excluir</button></div></div>`).join(''):'<div class="empty">Nenhum lançamento cadastrado.</div>'}
+function goalMarkup(g,i){
+ let remaining=+g.saved||0, total=0, allocated=[];
+ for(const it of g.items){let cost=+it.cost||0;let filled=Math.min(cost,remaining);remaining-=filled;total+=cost;allocated.push({filled,cost})}
+ let pct=total?Math.min(100,(+g.saved/total)*100):0;
+ let items=g.items.map((it,j)=>{let a=allocated[j],p=a.cost?Math.round(a.filled/a.cost*100):0;return `<div class="item"><div class="itemtop"><div><strong>${j+1}. ${esc(it.name)}</strong><small>${brl(a.filled)} de ${brl(a.cost)} · ${p}%</small></div><button class="danger" data-goal-item-delete="${i}" data-item="${j}">×</button></div><div class="bar green"><span style="width:${p}%"></span></div></div>`}).join('');
+ let estimated=+g.monthly>0&&total>+g.saved?fmtMonth(addMonth(month(now),Math.ceil((total-(+g.saved))/(+g.monthly)))):'—';
+ return `<div class="card"><div class="itemtop"><div><h2>${esc(g.name)}</h2><small class="muted">Guardado: ${brl(g.saved)} · Total: ${brl(total)}</small></div><button class="danger" data-goal-delete="${i}">Excluir meta</button></div><div class="bar"><span style="width:${pct}%"></span></div><div class="stats"><div class="stat"><small>Progresso geral</small><strong>${pct.toFixed(1).replace('.',',')}%</strong></div><div class="stat"><small>Falta guardar</small><strong>${brl(Math.max(0,total-g.saved))}</strong></div><div class="stat"><small>Previsão estimada</small><strong>${estimated}</strong></div></div><div class="field" style="margin-top:12px"><label>Saldo total já guardado (R$)</label><input type="number" min="0" step="0.01" value="${g.saved}" data-goal-saved="${i}"></div><div class="field"><label>Meta mensal de economia (R$)</label><input type="number" min="0" step="0.01" value="${g.monthly}" data-goal-monthly="${i}"></div><h3 style="font-size:14px">Itens da meta · preenchimento por prioridade</h3>${items||'<div class="empty">Adicione o primeiro item abaixo.</div>'}<form data-add-item="${i}"><div class="grid"><div class="field"><label>Nome do item</label><input name="name" placeholder="Passagem aérea" required></div><div class="field"><label>Custo previsto (R$)</label><input name="cost" type="number" min="0.01" step="0.01" required></div></div><button class="secondary">Adicionar item</button></form></div>`
+}
+function render(){
+ let m=month(selected),t=totals(m);document.getElementById('monthTitle').textContent=fmtMonth(m);
+ for(let [id,val] of [['incomeTotal',brl(t.inc)],['expenseTotal',brl(t.expense)],['balanceTotal',brl(t.balance)]])document.getElementById(id).textContent=val;
+ document.getElementById('balanceTotal').className=t.balance>=0?'positive':'negative';
+ let details=[];
+ data.salaries.filter(x=>active(x,m)).forEach(x=>details.push(['Receita',x.name,+x.amount]));
+ data.extras.filter(x=>x.month===m).forEach(x=>details.push(['Renda extra',x.name,+x.amount]));
+ data.fixed.filter(x=>active(x,m)).forEach(x=>details.push(['Despesa fixa',x.name,-x.amount]));
+ data.installs.forEach(x=>{let i=Math.round((parseMonth(m)-parseMonth(x.start))/(1000*60*60*24*30.436875));if(i>=0&&i<+x.count)details.push(['Parcela',x.name,-(i===+x.count-1?+x.total-(+x.value)*(+x.count-1):+x.value)])});
+ document.getElementById('monthDetails').innerHTML=details.length?details.map(d=>`<div class="item itemtop"><div><strong>${esc(d[1])}</strong><small>${d[0]}</small></div><strong class="${d[2]>=0?'positive':'negative'}">${brl(d[2])}</strong></div>`).join(''):'<div class="empty">Nenhum lançamento para este mês.</div>';
+ document.getElementById('forecast').innerHTML=Array.from({length:12},(_,i)=>{let mm=addMonth(m,i),v=totals(mm);return `<div class="item itemtop"><div><strong>${fmtMonth(mm)}</strong><small>Entradas ${brl(v.inc)} · Saídas ${brl(v.expense)}</small></div><strong class="${v.balance>=0?'positive':'negative'}">${brl(v.balance)}</strong></div>`}).join('');
+ itemList(data.salaries,'salary');itemList(data.fixed,'fixed');itemList(data.installs,'install');itemList(data.extras,'extra');
+ document.getElementById('goalList').innerHTML=data.goals.length?data.goals.map(goalMarkup).join(''):'<div class="card empty">Nenhuma meta criada ainda.</div>';
+}
+document.querySelectorAll('[data-tab]').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('[data-tab]').forEach(x=>x.classList.toggle('active',x===b));document.querySelectorAll('.panel').forEach(x=>x.classList.toggle('active',x.id===b.dataset.tab))}));
+document.getElementById('prevMonth').onclick=()=>{selected.setMonth(selected.getMonth()-1);render()};document.getElementById('nextMonth').onclick=()=>{selected.setMonth(selected.getMonth()+1);render()};
+function formData(f){return Object.fromEntries(new FormData(f).entries())}
+document.getElementById('salaryForm').onsubmit=e=>{e.preventDefault();let x=formData(e.target);data.salaries.push(x);e.target.reset();save()};
+document.getElementById('fixedForm').onsubmit=e=>{e.preventDefault();data.fixed.push(formData(e.target));e.target.reset();save()};
+document.getElementById('installForm').onsubmit=e=>{e.preventDefault();let x=formData(e.target);x.value=+(+x.total/+x.count).toFixed(2);data.installs.push(x);e.target.reset();save()};
+document.getElementById('extraForm').onsubmit=e=>{e.preventDefault();data.extras.push(formData(e.target));e.target.reset();save()};
+document.getElementById('goalForm').onsubmit=e=>{e.preventDefault();let x=formData(e.target);data.goals.push({...x,items:[]});e.target.reset();save()};
+document.addEventListener('click',e=>{let b=e.target.closest('[data-delete]');if(b){let map={salary:'salaries',fixed:'fixed',install:'installs',extra:'extras'};data[map[b.dataset.delete]].splice(+b.dataset.index,1);save()}let gd=e.target.closest('[data-goal-delete]');if(gd){data.goals.splice(+gd.dataset.goalDelete,1);save()}let gi=e.target.closest('[data-goal-item-delete]');if(gi){data.goals[+gi.dataset.goalItemDelete].items.splice(+gi.dataset.item,1);save()}});
+document.addEventListener('submit',e=>{let f=e.target.closest('[data-add-item]');if(f){e.preventDefault();let x=formData(f);data.goals[+f.dataset.addItem].items.push(x);save()}});
+document.addEventListener('change',e=>{if(e.target.dataset.goalSaved!==undefined){data.goals[+e.target.dataset.goalSaved].saved=+e.target.value||0;save()}if(e.target.dataset.goalMonthly!==undefined){data.goals[+e.target.dataset.goalMonthly].monthly=+e.target.value||0;save()}});
+document.getElementById('exportBtn').onclick=()=>{let blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='meu-previsivel-backup.json';a.click();URL.revokeObjectURL(a.href)};
+document.getElementById('importBtn').onclick=()=>document.getElementById('importFile').click();
+document.getElementById('importFile').onchange=async e=>{try{let x=JSON.parse(await e.target.files[0].text());data={...blank(),...x};save();alert('Backup importado com sucesso.')}catch(err){alert('Não foi possível importar este arquivo.')}e.target.value=''};
+document.getElementById('clearBtn').onclick=()=>{if(confirm('Apagar todos os lançamentos e metas deste aparelho? Esta ação não pode ser desfeita.')){data=blank();save()}};
+if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./service-worker.js').catch(()=>{}));
+render();
+</script>
+</body></html>
